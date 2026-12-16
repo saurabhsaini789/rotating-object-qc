@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspect It From Every Angle | E-Learning Challenge #576</title>
+<meta name="description" content="A rotating-object learning activity: quality-check a 3D-printed temple sindoor box from every angle. Four ways to rotate: buttons, slider, dial and progress dots.">
+<style>
+:root{
+  --ink:#10151c; --muted:#5b6672; --line:#dfe5ec; --card:#ffffff; --bg:#eef2f6;
+  --accent:#1a6dff; --accent-d:#0f4fc4; --ok:#14935a; --red:#c4231c;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);
+  background:radial-gradient(1200px 600px at 50% -10%,#fff 0,var(--bg) 60%);min-height:100vh;line-height:1.45}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 18px 48px}
+header .tag{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-size:clamp(26px,4.2vw,40px);line-height:1.1;margin:6px 0 8px;letter-spacing:-.02em}
+header p{margin:0;color:var(--muted);max-width:720px}
+.story{margin-top:14px;max-width:760px;background:#fff7f5;border:1px solid #f1d3cf;border-left:4px solid var(--red);border-radius:12px;padding:12px 16px;font-size:14.5px}
+.brief{margin-top:14px;display:inline-block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
+.brief b{color:var(--red)}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin-top:20px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(16,21,28,.04),0 12px 32px -18px rgba(16,21,28,.25)}
+
+/* stage */
+.stage-card{padding:14px}
+.stage{position:relative;height:clamp(330px,52vw,470px);border-radius:14px;overflow:hidden;touch-action:pan-y;cursor:grab;
+  background:linear-gradient(#f6f9fc 0,#eaf0f6 62%,#dfe6ee 62%,#d7dfe8 100%);user-select:none;-webkit-user-select:none}
+.stage.drag{cursor:grabbing}
+.platform{position:absolute;left:50%;bottom:7%;width:84%;height:26%;transform:translateX(-50%);pointer-events:none}
+.platform i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#fff 0,#eef2f7 60%,#d5dde7 100%);
+  box-shadow:0 18px 22px -10px rgba(16,21,28,.30),inset 0 -8px 0 #c3ccd8}
+.platform i:before{content:"";position:absolute;inset:11%;border-radius:50%;border:2px dashed #b8c3d1}
+.platform .arrow{position:absolute;left:12%;right:12%;bottom:14%;height:6px;border-radius:6px;background:linear-gradient(90deg,transparent,var(--accent));opacity:.85}
+.platform .arrow:after{content:"";position:absolute;right:-4px;top:-6px;border-left:14px solid var(--accent);border-top:9px solid transparent;border-bottom:9px solid transparent}
+#obj{position:absolute;left:50%;bottom:15%;height:68%;transform:translateX(-50%);pointer-events:none;
+  filter:drop-shadow(0 14px 10px rgba(80,10,10,.22))}
+.hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:12.5px;background:rgba(255,255,255,.9);border:1px solid var(--line);
+  padding:5px 12px;border-radius:99px;color:var(--muted);white-space:nowrap}
+.readout{position:absolute;bottom:10px;right:10px;font:600 12px/1 ui-monospace,Menlo,Consolas,monospace;background:#10151c;color:#fff;padding:6px 9px;border-radius:8px}
+.callout{margin:10px 0 0;min-height:76px;display:flex;align-items:center;border:2px dashed #cfd7e1;border-radius:14px;padding:11px 14px;background:#f6f8fb;color:var(--muted);font-size:14px}
+.callout .act{display:none;gap:12px;align-items:center;flex-wrap:wrap;width:100%}
+.callout.show{border:2px solid var(--accent);background:#fff;color:var(--ink);box-shadow:0 10px 30px -14px rgba(26,109,255,.55);animation:pop .22s ease-out}
+.callout.show .act{display:flex}.callout.show #cIdle{display:none}
+.callout .txt{flex:1 1 200px;font-size:14px}
+.callout .txt b{display:block;font-size:15px;margin-bottom:1px}
+.callout button{border:0;border-radius:10px;background:var(--ok);color:#fff;font-weight:700;padding:9px 14px;cursor:pointer;font-size:14px}
+.callout .done{color:var(--ok);font-weight:700;font-size:14px}
+@keyframes pop{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+
+/* controls */
+.tabs{display:flex;gap:6px;margin:14px 2px 10px;flex-wrap:wrap}
+.tabs button{flex:1 1 0;min-width:84px;border:1px solid var(--line);background:#f6f8fb;border-radius:10px;padding:9px 8px;font-weight:700;font-size:13.5px;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.panel{display:none;min-height:96px;padding:6px 4px 4px}
+.panel.on{display:block}
+.panel p.how{margin:0 0 10px;font-size:13px;color:var(--muted)}
+
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.pill{flex:1 1 0;min-width:70px;border:1px solid #c9d2dd;background:#fff;border-radius:99px;padding:10px 12px;font-weight:700;cursor:pointer;font-size:14px;transition:.15s}
+.pill:hover{border-color:var(--ink)}
+.pill.sel{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--accent)}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:10px;outline:none;margin:10px 0 4px;
+  background:linear-gradient(90deg,var(--ink) var(--p,0%),#dfe5ec var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--accent);border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--accent);border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:grab}
+.rl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+
+.dialwrap{display:flex;align-items:center;gap:16px}
+#dial{width:112px;height:112px;touch-action:none;cursor:grab;flex:none}
+.dialwrap small{color:var(--muted);font-size:13px}
+
+.dots{display:flex;align-items:center;gap:8px}
+.arrowbtn{width:38px;height:38px;border-radius:50%;border:1px solid #c9d2dd;background:#fff;font-size:17px;cursor:pointer;flex:none}
+.arrowbtn:hover{border-color:var(--ink)}
+.dotrow{display:grid;grid-template-columns:repeat(12,1fr);gap:17px 4px;justify-items:center;flex:1;padding-top:12px}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid #b4c0cf;background:#fff;padding:0;cursor:pointer;position:relative}
+.dot.cur{background:var(--accent);border-color:var(--accent);transform:scale(1.25)}
+.dot.seen{border-color:var(--ok);background:#d8f3e6}
+.dot.cur.seen{background:var(--accent)}
+.dot.star:after{content:"★";position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:11px;color:#e08a00}
+
+/* side */
+.side{padding:18px}
+.side h2{margin:0 0 4px;font-size:18px}
+.side .sub{margin:0 0 12px;color:var(--muted);font-size:14px}
+.prog{height:10px;border-radius:10px;background:#e6ebf1;overflow:hidden;margin:6px 0 4px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1a6dff,#14935a);transition:width .35s}
+.count{font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+ul.check{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+ul.check li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fafcfe;font-size:14px}
+ul.check .bx{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid #b4c0cf;display:grid;place-items:center;font-size:14px;color:#fff;margin-top:1px}
+ul.check li.ok{background:#f0faf5;border-color:#bfe8d3}
+ul.check li.ok .bx{background:var(--ok);border-color:var(--ok)}
+ul.check li .t{font-weight:700}
+ul.check li .d{color:var(--muted);font-size:13px}
+ul.check li.locked .t{color:#7d8896}
+.hintbtn{margin-top:12px;background:none;border:1px dashed #b4c0cf;border-radius:10px;padding:8px 12px;font-size:13px;color:var(--muted);cursor:pointer;width:100%}
+.win{display:none;margin-top:14px;border-radius:14px;padding:14px;background:linear-gradient(135deg,#e9f7f0,#eef4ff);border:1px solid #bfe8d3}
+.win.show{display:block;animation:pop .3s ease-out}
+.win b{display:block;font-size:16px;margin-bottom:3px}
+.win button{margin-top:8px;border:1px solid var(--ink);background:#fff;border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer}
+
+details{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+summary{cursor:pointer;font-weight:700}
+details p,details li{font-size:14px;color:#33404d}
+details code{background:#eef2f6;padding:1px 6px;border-radius:6px;font-size:12.5px}
+footer{margin-top:18px;font-size:12.5px;color:var(--muted);text-align:center}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="tag">E-Learning Challenge #576 · 3D Rotating Objects</div>
+    <h1>Inspect It From Every Angle</h1>
+    <p>Quality check before it's gifted. A temple-style sindoor box from <b>Saini 3D Prints</b> is on the turntable. Rotate it, find the four checkpoints, and sign each one off.</p>
+    <div class="story"><b>The story behind it:</b> I designed this temple-style sindoor box for my wife, Neha, with our names on the front. Before a gift like this leaves the printer, I look at it from every angle, because the flaw you miss is always on the side you didn't turn. That habit is this activity.</div>
+    <div class="brief"><b>Your task:</b> spin the box and inspect all 4 checkpoints. Each one is only visible from the right angle.</div>
+  </header>
+
+  <div class="grid">
+    <section class="card stage-card" aria-label="Rotating product viewer">
+      <div class="stage" id="stage" tabindex="0" aria-label="Product viewer. Drag left or right, or use the arrow keys, to rotate.">
+        <div class="platform"><i></i><span class="arrow"></span></div>
+        <img id="obj" alt="3D-printed temple-style sindoor box on a turntable" draggable="false" src="f00.webp">
+        <div class="hint" id="hint">Drag the object left or right to spin it</div>
+        <div class="readout" id="readout">VIEW 1/24 · 0°</div>
+      </div>
+
+      <div class="callout" id="callout" role="status" aria-live="polite">
+        <span id="cIdle">Rotate the box. A checkpoint card appears here when you reach the right angle.</span>
+        <div class="act">
+          <div class="txt"><b id="cTitle"></b><span id="cBody"></span></div>
+          <button id="cBtn" type="button">Sign off ✓</button>
+          <span class="done" id="cDone" hidden>Signed off ✓</span>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Choose how to rotate">
+        <button role="tab" aria-selected="true" data-p="p-btn">Buttons</button>
+        <button role="tab" aria-selected="false" data-p="p-sld">Slider</button>
+        <button role="tab" aria-selected="false" data-p="p-dial">Dial</button>
+        <button role="tab" aria-selected="false" data-p="p-dots">Progress dots</button>
+      </div>
+
+      <div class="panel on" id="p-btn">
+        <p class="how">Four views, 90° apart. Use the arrows to nudge one step.</p>
+        <div class="btnrow">
+          <button class="arrowbtn" data-step="-1" aria-label="Rotate one step back">◀</button>
+          <button class="pill" data-v="0">Front</button>
+          <button class="pill" data-v="6">Right</button>
+          <button class="pill" data-v="12">Back</button>
+          <button class="pill" data-v="18">Left</button>
+          <button class="arrowbtn" data-step="1" aria-label="Rotate one step forward">▶</button>
+        </div>
+      </div>
+
+      <div class="panel" id="p-sld">
+        <p class="how">Slide for fine control. Each notch is 15°.</p>
+        <input type="range" id="slider" min="0" max="23" step="1" value="0" aria-label="Rotation">
+        <div class="rl"><span>0°</span><span>180°</span><span>345°</span></div>
+      </div>
+
+      <div class="panel" id="p-dial">
+        <p class="how">Turn the knob like a real turntable control.</p>
+        <div class="dialwrap">
+          <svg id="dial" viewBox="0 0 120 120" role="slider" aria-label="Rotation dial" aria-valuemin="0" aria-valuemax="345" aria-valuenow="0" tabindex="0">
+            <circle cx="60" cy="60" r="56" fill="#f1f4f8" stroke="#cfd7e1" stroke-width="2"/>
+            <g id="ticks" stroke="#9aa7b6" stroke-width="2"></g>
+            <g id="knob">
+              <circle cx="60" cy="60" r="38" fill="#10151c"/>
+              <circle cx="60" cy="60" r="26" fill="none" stroke="#1a6dff" stroke-width="3"/>
+              <circle cx="60" cy="25" r="6" fill="#1a6dff" stroke="#fff" stroke-width="2"/>
+            </g>
+          </svg>
+          <small>Drag around the circle. The blue marker shows where you are.</small>
+        </div>
+      </div>
+
+      <div class="panel" id="p-dots">
+        <p class="how">One dot per view. Click a dot to jump, or step with the arrows.</p>
+        <div class="dots">
+          <button class="arrowbtn" data-step="-1" aria-label="Previous view">←</button>
+          <div class="dotrow" id="dotrow"></div>
+          <button class="arrowbtn" data-step="1" aria-label="Next view">→</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card side" aria-label="Inspection checklist">
+      <h2>Pre-gift checklist</h2>
+      <p class="sub">Gift for Neha. Don't wrap it until every point is signed off.</p>
+      <div class="prog"><i id="progBar"></i></div>
+      <div class="count"><span id="progTxt">0 of 4 signed off</span><span id="seenTxt">Angles seen: 1/24</span></div>
+      <ul class="check" id="check"></ul>
+      <button class="hintbtn" id="hintBtn" type="button">Need a nudge? Show hint stars on the dots</button>
+      <div class="win" id="win">
+        <b>Cleared for gifting ✓</b>
+        You checked the box from every angle that matters. A flaw on the back or the plinth would have been invisible from the front.
+        <button id="again" type="button">Inspect again</button>
+      </div>
+    </aside>
+  </div>
+
+  <details>
+    <summary>How this was built (no 3D software in the page)</summary>
+    <p>The object is my own design, a temple-style sindoor box (base + shikhara lid) made for 3D printing. I exported the STL and rendered <b>24 views, 15° apart</b>, with a fixed light. The page simply swaps which picture is showing, exactly like switching object states in Storyline.</p>
+    <ul>
+      <li><b>One number drives everything:</b> a variable <code>view</code> from 0 to 23.</li>
+      <li><b>Buttons:</b> set <code>view</code> to 0, 6, 12 or 18 (four 90° views).</li>
+      <li><b>Slider:</b> the slider's own value is <code>view</code>.</li>
+      <li><b>Dial:</b> the dial angle ÷ 15° gives <code>view</code>.</li>
+      <li><b>Progress dots:</b> one dot per view, clickable, with the current dot highlighted.</li>
+      <li><b>Invisible slider:</b> dragging anywhere on the stage works the same way. A full-size transparent slider does this in Storyline.</li>
+      <li><b>Learning layer:</b> when <code>view</code> is within one step of a checkpoint angle, a callout appears. That turns rotation into discovery.</li>
+    </ul>
+  </details>
+  <footer>Made for Articulate E-Learning Challenge #576 · Saurabh Saini · iamsaurabhsaini.com</footer>
+</div>
+
+<script>
+(function(){
+  var N=24, STEP=360/N;
+  var CP=[
+    {id:'name',  f:0,  t:'Lettering on the front face', d:'Is the raised name crisp, with no stringing or blobs?', tip:'Face the box front-on.'},
+    {id:'dome',  f:6,  t:'Dome seams and finial',       d:'Seams closed, finial straight and not snapped.',     tip:'A straight-on side profile shows the finial best.'},
+    {id:'plinth',f:12, t:'Base plinth and back face',   d:'Plinth flat, no warping or lifted corners.',         tip:'Walk round to the opposite side from the lettering.'},
+    {id:'niche', f:16, t:'Arched niche panel',          d:'Arch edges clean, no layer shifts.',                 tip:'Look near the three-quarter view on the far side.'}
+  ];
+  var signed={}, seen={}, view=0;
+  var $=function(s){return document.querySelector(s)};
+  var img=$('#obj'), stage=$('#stage');
+
+  /* preload */
+  var cache=[]; for(var i=0;i<N;i++){var im=new Image(); im.src='f'+(i<10?'0':'')+i+'.webp'; cache.push(im);}
+
+  /* build UI bits */
+  var dotrow=$('#dotrow'), dots=[];
+  for(var i=0;i<N;i++){var b=document.createElement('button');b.className='dot';b.type='button';b.setAttribute('aria-label','View '+(i+1)+' of '+N);
+    (function(i){b.onclick=function(){set(i)}})(i); dotrow.appendChild(b); dots.push(b);}
+  var ticks=$('#ticks'); for(var i=0;i<N;i++){var a=i*STEP*Math.PI/180, r1=i%6==0?48:51, r2=54;
+    var l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',60+r1*Math.sin(a));l.setAttribute('y1',60-r1*Math.cos(a));l.setAttribute('x2',60+r2*Math.sin(a));l.setAttribute('y2',60-r2*Math.cos(a));
+    if(i%6==0) l.setAttribute('stroke','#10151c'); ticks.appendChild(l);}
+  var list=$('#check');
+  CP.forEach(function(c){var li=document.createElement('li');li.id='li-'+c.id;li.className='locked';
+    li.innerHTML='<span class="bx"></span><span><span class="t">Checkpoint '+(CP.indexOf(c)+1)+': ???</span><br><span class="d">Rotate the box to discover this checkpoint.</span></span>';
+    list.appendChild(li);});
+
+  function near(a,b){var d=Math.abs(a-b)%N; return Math.min(d,N-d)<=1;}
+  function active(){for(var k=0;k<CP.length;k++) if(near(view,CP[k].f)) return CP[k]; return null;}
+
+  function set(v){
+    v=((Math.round(v)%N)+N)%N; view=v; seen[v]=1;
+    img.src=cache[v].src;
+    $('#readout').textContent='VIEW '+(v+1)+'/'+N+' · '+(v*STEP)+'°';
+    $('#slider').value=v; $('#slider').style.setProperty('--p',(v/(N-1)*100)+'%');
+    $('#knob').setAttribute('transform','rotate('+(v*STEP)+' 60 60)');
+    $('#dial').setAttribute('aria-valuenow',v*STEP);
+    document.querySelectorAll('.pill').forEach(function(p){p.classList.toggle('sel',+p.dataset.v===v)});
+    dots.forEach(function(d,i){d.classList.toggle('cur',i===v);d.classList.toggle('seen',!!seen[i]);});
+    $('#seenTxt').textContent='Angles seen: '+Object.keys(seen).length+'/'+N;
+    var c=active(), box=$('#callout');
+    if(c){ box.classList.add('show'); $('#cTitle').textContent=c.t; $('#cBody').textContent=c.d;
+      var ok=!!signed[c.id]; $('#cBtn').hidden=ok; $('#cDone').hidden=!ok; box.dataset.cp=c.id;
+    } else { box.classList.remove('show'); }
+  }
+
+  /* checklist */
+  function renderList(){
+    var n=0;
+    CP.forEach(function(c){var li=$('#li-'+c.id), s=!!signed[c.id], disc=!!c._found;
+      li.className=s?'ok':(disc?'':'locked');
+      li.querySelector('.bx').textContent=s?'✓':'';
+      li.querySelector('.t').textContent='Checkpoint '+(CP.indexOf(c)+1)+': '+(disc?c.t:'???');
+      li.querySelector('.d').textContent=disc?c.d:'Rotate the box to discover this checkpoint.';
+      if(s) n++;});
+    $('#progBar').style.width=(n/CP.length*100)+'%';
+    $('#progTxt').textContent=n+' of '+CP.length+' signed off';
+    $('#win').classList.toggle('show',n===CP.length);
+  }
+  var _set=set; set=function(v){_set(v); var c=active(); if(c&&!c._found){c._found=true; renderList();}};
+  $('#cBtn').onclick=function(){var id=$('#callout').dataset.cp; signed[id]=1; renderList(); set(view);};
+  $('#again').onclick=function(){signed={};seen={};CP.forEach(function(c){c._found=false});renderList();set(3);$('#hint').style.opacity=1;};
+  $('#hintBtn').onclick=function(){var on=this.dataset.on!=='1'; this.dataset.on=on?'1':'0';
+    this.textContent=on?'Hide hint stars':'Need a nudge? Show hint stars on the dots';
+    CP.forEach(function(c){dots[c.f].classList.toggle('star',on)});
+    if(on){$('#p-dots').classList.add('on');}};
+
+  /* tabs */
+  document.querySelectorAll('.tabs button').forEach(function(t){t.onclick=function(){
+    document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===t)});
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.id===t.dataset.p)});};});
+  document.querySelectorAll('.pill').forEach(function(p){p.onclick=function(){set(+p.dataset.v)}});
+  document.querySelectorAll('[data-step]').forEach(function(b){b.onclick=function(){set(view+(+b.dataset.step))}});
+  $('#slider').addEventListener('input',function(e){set(+e.target.value)});
+
+  /* dial */
+  var dial=$('#dial'), dragging=false;
+  function dialMove(e){var r=dial.getBoundingClientRect(), x=e.clientX-(r.left+r.width/2), y=e.clientY-(r.top+r.height/2);
+    var ang=Math.atan2(x,-y)*180/Math.PI; if(ang<0)ang+=360; set(ang/STEP);}
+  dial.addEventListener('pointerdown',function(e){dragging=true;dial.setPointerCapture(e.pointerId);dialMove(e);});
+  dial.addEventListener('pointermove',function(e){if(dragging)dialMove(e)});
+  dial.addEventListener('pointerup',function(){dragging=false});
+  dial.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowUp'){set(view+1);e.preventDefault()}if(e.key==='ArrowLeft'||e.key==='ArrowDown'){set(view-1);e.preventDefault()}});
+
+  /* drag on stage (the "invisible slider") */
+  var sx=0, sv=0, down=false, acc=0;
+  stage.addEventListener('pointerdown',function(e){if(e.target.closest('.callout'))return;down=true;$('#hint').style.opacity=0;sx=e.clientX;sv=view;stage.classList.add('drag');stage.setPointerCapture(e.pointerId);});
+  stage.addEventListener('pointermove',function(e){if(!down)return;var w=stage.getBoundingClientRect().width;
+    set(sv+(e.clientX-sx)/w*N*1.1);});
+  function up(){down=false;stage.classList.remove('drag')}
+  stage.addEventListener('pointerup',up); stage.addEventListener('pointercancel',up);
+  stage.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){set(view+1);e.preventDefault()}if(e.key==='ArrowLeft'){set(view-1);e.preventDefault()}});
+
+  renderList(); set(3);
+})();
+</script>
+</body>
+</html>
